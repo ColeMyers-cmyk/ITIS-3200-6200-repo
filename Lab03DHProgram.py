@@ -42,16 +42,16 @@ class SecurePRNG:
 
     def __init__(self, seed_int):
         # TODO: Initalize the SecurePRNG with the shared secret (seed_int) calculated from Diffie-Hellman key exchange.
-        return random.seed(seed_int)
+        prng = secrets.token_bytes(seed_int)
         
     def generate(self, n_bytes):
         # TODO: Generates n bytes while ensuring Rollback Resistance. 
         output = b""
         while len(output) < n_bytes:
             # 1. Produce keystream block from current state
-            output += self[len(output - 1)]
+            output += secrets.token_bytes(16) 
             # 2. Update state immediately after with a hash function (One-way progression)
-            ouput = hash(ouput)
+            output = hashlib.sha256(output).digest()
             
         return output[:n_bytes]
 
@@ -59,7 +59,9 @@ class SecurePRNG:
 
 def xor_crypt(data, prng):
     # TODO: Implement Simple XOR stream cipher logic.
-    return ( data ^ prng )
+    xor = data ^ prng.generate(len(data))
+    return xor
+
 
 
 
